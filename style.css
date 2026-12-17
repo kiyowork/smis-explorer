@@ -590,3 +590,19 @@ dialog:has(.choice) h2 {
     order: 1;
   }
 }
+
+/* Keep the exit reachable even at the end of long results. */
+dialog .close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #eef4f7;
+  color: #142b38;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  font-size: 26px;
+}
+dialog:has(.choice) .close {background:#433691}
+#results article {padding-right: 44px}

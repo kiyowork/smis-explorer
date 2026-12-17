@@ -40,6 +40,7 @@ document.onfullscreenchange = () =>
         : " Full screen"),
   );
 function home() {
+  history.replaceState(null, "", location.pathname + location.search);
   pause();
   ink.hidden = true;
   day.hidden = false;
@@ -97,8 +98,22 @@ function detail(i) {
   );
   $("dialog input").insertAdjacentHTML(
     "beforebegin",
-    '<button onclick="paths(' + i + ')">View connections →</button>',
+    '<button onclick="relatedFlows(' + i + ')">View connections →</button>',
   );
+}
+function relatedFlows(i) {
+  const query = $("dialog input").value;
+  paths(i);
+  const back = document.createElement("button");
+  back.textContent = "← Back to modules";
+  back.onclick = () => {
+    detail(i);
+    const input = $("dialog input");
+    input.value = query;
+    input.oninput();
+  };
+  $("dialog input").before(back);
+  back.focus();
 }
 function paths(i = -1) {
   library(
@@ -139,7 +154,7 @@ function stories() {
       .join(""),
   );
 }
-function start(i) {
+function start(i, initialStep = 0) {
   dialog.close();
   journey = i;
   day.hidden = true;
@@ -158,12 +173,15 @@ function start(i) {
         "</button>",
     )
     .join("");
-  render(0);
+  render(initialStep);
   scrollTo(0, 0);
   $("#next").focus({ preventScroll: true });
 }
 function render(n) {
   step = n;
+  const hash = `#journey-${journey}-${step}`;
+  $(".ink a").href = "explorer.html" + hash;
+  history.replaceState(null, "", hash);
   const chain = journeys[journey],
     [id, a, b] = connection(chain[n]);
   all(".step").forEach((el, i) =>
@@ -240,3 +258,8 @@ document.onkeydown = (e) => {
     action();
   }
 };
+
+const resume = location.hash.match(/^#journey-([0-4])-([0-5])$/);
+if (resume && journeys[resume[1]][resume[2]]) {
+  start(Number(resume[1]), Number(resume[2]));
+}
